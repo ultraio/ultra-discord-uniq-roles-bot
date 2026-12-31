@@ -27,7 +27,8 @@ interface CommandButtonCallback {
 }
 
 const client: Client = new Client({
-    intents: ['Guilds', 'GuildMessages', 'GuildMembers', 'GuildModeration'],
+    // No privileged intents: Discord rejects the login unless the application is approved for them.
+    intents: ['Guilds', 'GuildMessages', 'GuildModeration'],
 });
 
 const commands: {
@@ -162,7 +163,8 @@ export async function getMember(id: string): Promise<GuildMember | undefined> {
     }
 
     try {
-        const member = await guild.members.fetch({ user: id });
+        // Without the GuildMembers intent cached roles are never updated, so always ask the API.
+        const member = await guild.members.fetch({ user: id, force: true });
         return member;
     } catch (err) {
         return undefined;
